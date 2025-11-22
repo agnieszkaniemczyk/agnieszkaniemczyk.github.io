@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agnieszka Niemczyk - Terapia IFS</title>
+    <meta name="description" content="Psycholożka, antropolożka i terapeutka IFS. Praktyka online.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Noto Serif for headings, Inter for body to match design) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-serif { font-family: 'Noto Serif', serif; }
+    </style>
+
+    <!-- Import Map: Tells the browser where to find React and Icons -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.263.1"
+      }
+    }
+    </script>
+
+    <!-- Babel: Compiles JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-stone-50">
+    <div id="root"></div>
+
+    <!-- Your App Logic -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Menu, X, Globe, Mail, Calendar, ChevronRight, Heart, BookOpen, User, ArrowRight } from 'lucide-react';
+
+        // --- Content Data (Bilingual) ---
+        const content = {
+          pl: {
+            nav: {
+              home: "Strona Główna",
+              about: "O Mnie",
+              ifs: "Czym jest IFS?",
+              contact: "Kontakt",
+            },
+            hero: {
+              title: "Agnieszka Niemczyk",
+              subtitle: "Praktyka IFS Online",
+              description: "Psycholożka, antropolożka i terapeutka IFS. Towarzyszę w odkrywaniu wewnętrznego świata, by odnaleźć w nim równowagę i harmonię.",
+              cta: "Umów bezpłatne spotkanie",
+            },
+            about: {
+              title: "O Mnie",
+              bio1: "Nazywam się Agnieszka Niemczyk. Jestem psycholożką, antropolożką i terapeutką IFS. Urodziłam się w Warszawie, ale od 2019 roku moim drugim domem jest Barcelona.",
+              bio2: "Ukończyłam psychologię na SWPS w Warszawie oraz antropologię kulturową na Uniwersytecie Autonomicznym w Barcelonie. Jestem absolwentką kursu pierwszego poziomu IFS i uczestniczę w szkoleniu z psychoterapii humanistycznej w Instytucie Carla Rogersa.",
+              approach: "Terapia to dla mnie uważne towarzyszenie. Tworzę bezpieczną, wolną od ocen przestrzeń, w której możesz lepiej poznać siebie. Moja praktyka jest przyjazna osobom LGBTQIA+.",
+              interests: "Prywatnie uwielbiam gotować, tworzyć biżuterię i czytać reportaże.",
+              labels: {
+                education: "Edukacja i Doświadczenie",
+                values: "Moje Wartości"
+              }
+            },
+            ifs: {
+              title: "Czym jest IFS?",
+              subtitle: "System Wewnętrznej Rodziny",
+              p1: "Model IFS (Internal Family Systems) zakłada, że każdy z nas składa się z wielu 'części'. Niektóre chronią nas przed bólem, inne niosą trudne wspomnienia. Wszystkie są ważne.",
+              p2: "To podejście nie patologizuje – nie traktuje części jako objawów choroby, ale jako wartościowe elementy wewnętrznego systemu. Celem jest odzyskanie kontaktu z 'Ja' – spokojnym, współczującym centrum, które istnieje w każdym z nas.",
+              p3: "Praca w tym nurcie to partnerstwo. Nie narzucam interpretacji, lecz wspieram Cię w samodzielnym odkrywaniu Twojego świata wewnętrznego.",
+              bullets: [
+                "Zrozumienie wewnętrznych konfliktów",
+                "Uzdrowienie zranionych części",
+                "Budowanie zaufania do samego siebie",
+                "Odzyskanie wewnętrznej harmonii"
+              ]
+            },
+            contact: {
+              title: "Umów się na spotkanie",
+              intro: "Zapraszam Cię na bezpłatne spotkanie wstępne (ok. 20 min), abyśmy mogli się poznać i sprawdzić, czy moja metoda pracy jest dla Ciebie odpowiednia.",
+              form: {
+                name: "Imię",
+                email: "Email",
+                message: "Wiadomość / Preferowane terminy",
+                submit: "Wyślij wiadomość",
+                success: "Dziękuję! Twoja wiadomość została wysłana."
+              }
+            },
+            footer: {
+              rights: "Wszelkie prawa zastrzeżone.",
+              location: "Warszawa / Barcelona (Online)"
+            }
+          },
+          en: {
+            nav: {
+              home: "Home",
+              about: "About Me",
+              ifs: "What is IFS?",
+              contact: "Contact",
+            },
+            hero: {
+              title: "Agnieszka Niemczyk",
+              subtitle: "Online IFS Practice",
+              description: "Psychologist, Anthropologist, and IFS Therapist. Accompaning you in exploring your inner world to find balance and harmony.",
+              cta: "Schedule Free Session",
+            },
+            about: {
+              title: "About Me",
+              bio1: "My name is Agnieszka Niemczyk. I am a psychologist, anthropologist, and IFS therapist. Born in Warsaw, I have made Barcelona my second home since 2019.",
+              bio2: "I hold a Master's in Psychology from SWPS Warsaw and in Cultural Anthropology from the Autonomous University of Barcelona. I am an IFS Level 1 graduate and currently training in Humanistic Psychotherapy at the Carl Rogers Institute.",
+              approach: "To me, therapy is attentive accompaniment. I create a safe, non-judgmental space where you can get to know yourself better. My practice is LGBTQIA+ friendly.",
+              interests: "In my free time, I love cooking, making jewelry, and reading reportage.",
+              labels: {
+                education: "Education & Experience",
+                values: "My Values"
+              }
+            },
+            ifs: {
+              title: "What is IFS?",
+              subtitle: "Internal Family Systems",
+              p1: "IFS (Internal Family Systems) assumes that each of us consists of many 'parts'. Some protect us from pain, others carry difficult memories. All of them are important.",
+              p2: "This approach is non-pathologizing—it views parts not as symptoms of disorder, but as valuable elements of an inner system. The goal is to reconnect with the 'Self'—the calm, compassionate center that exists within everyone.",
+              p3: "Work in this model is collaborative. I do not impose interpretations but support you in discovering your own inner world.",
+              bullets: [
+                "Understanding internal conflicts",
+                "Healing wounded parts",
+                "Building self-trust",
+                "Regaining internal harmony"
+              ]
+            },
+            contact: {
+              title: "Schedule a Session",
+              intro: "I invite you to a free preliminary meeting (approx. 20 min) so we can get to know each other and see if my way of working is right for you.",
+              form: {
+                name: "Name",
+                email: "Email",
+                message: "Message / Preferred dates",
+                submit: "Send Message",
+                success: "Thank you! Your message has been sent."
+              }
+            },
+            footer: {
+              rights: "All rights reserved.",
+              location: "Warsaw / Barcelona (Online)"
+            }
+          }
+        };
+
+        // --- Components ---
+
+        const Button = ({ children, onClick, variant = 'primary', className = '' }) => {
+          const baseStyle = "px-6 py-3 rounded-full font-medium transition-all duration-300 flex items-center gap-2 transform hover:-translate-y-1";
+          const variants = {
+            primary: "bg-teal-700 text-white hover:bg-teal-800 shadow-lg hover:shadow-teal-200/50",
+            outline: "border-2 border-teal-700 text-teal-700 hover:bg-teal-50",
+            white: "bg-white text-teal-800 hover:bg-gray-100 shadow-lg"
+          };
+          
+          return (
+            <button onClick={onClick} className={`${baseStyle} ${variants[variant]} ${className}`}>
+              {children}
+            </button>
+          );
+        };
+
+        const Section = ({ id, className = '', children }) => (
+          <section id={id} className={`py-20 px-6 md:px-12 lg:px-24 ${className}`}>
+            <div className="max-w-6xl mx-auto">
+              {children}
+            </div>
+          </section>
+        );
+
+        const FadeIn = ({ children, delay = 0 }) => {
+          const [isVisible, setIsVisible] = useState(false);
+          const domRef = useRef();
+
+          useEffect(() => {
+            const observer = new IntersectionObserver(entries => {
+              entries.forEach(entry => setIsVisible(entry.isIntersecting));
+            });
+            const current = domRef.current;
+            if (current) observer.observe(current);
+            return () => current && observer.unobserve(current);
+          }, []);
+
+          return (
+            <div
+              ref={domRef}
+              className={`transition-all duration-1000 transform ${
+                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+              }`}
+              style={{ transitionDelay: `${delay}ms` }}
+            >
+              {children}
+            </div>
+          );
+        };
+
+        function App() {
+          const [lang, setLang] = useState('pl');
+          const [isMenuOpen, setIsMenuOpen] = useState(false);
+          const t = content[lang];
+
+          const toggleLang = () => setLang(l => l === 'pl' ? 'en' : 'pl');
+          const scrollTo = (id) => {
+            setIsMenuOpen(false);
+            const element = document.getElementById(id);
+            if (element) element.scrollIntoView({ behavior: 'smooth' });
+          };
+
+          return (
+            <div className="font-sans text-slate-800 bg-stone-50 overflow-x-hidden">
+              
+              {/* Navigation */}
+              <nav className="fixed w-full bg-white/90 backdrop-blur-md z-50 border-b border-stone-100 shadow-sm">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="flex justify-between items-center h-20">
+                    <div className="flex-shrink-0 font-serif text-2xl text-teal-800 tracking-wide cursor-pointer" onClick={() => scrollTo('hero')}>
+                      Agnieszka Niemczyk
+                    </div>
+                    
+                    {/* Desktop Menu */}
+                    <div className="hidden md:flex items-center space-x-8">
+                      {['home', 'about', 'ifs', 'contact'].map((item) => (
+                        <button 
+                          key={item}
+                          onClick={() => scrollTo(item === 'home' ? 'hero' : item)}
+                          className="text-slate-600 hover:text-teal-700 font-medium transition-colors"
+                        >
+                          {t.nav[item]}
+                        </button>
+                      ))}
+                      <button 
+                        onClick={toggleLang}
+                        className="flex items-center gap-1 px-3 py-1 rounded-full border border-slate-200 hover:border-teal-600 transition-colors text-sm font-semibold text-teal-700"
+                      >
+                        <Globe size={16} />
+                        {lang.toUpperCase()}
+                      </button>
+                    </div>
+
+                    {/* Mobile Menu Button */}
+                    <div className="md:hidden flex items-center gap-4">
+                      <button onClick={toggleLang} className="text-teal-700 font-semibold text-sm">
+                        {lang.toUpperCase()}
+                      </button>
+                      <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-slate-700">
+                        {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mobile Dropdown */}
+                {isMenuOpen && (
+                  <div className="md:hidden bg-white border-t border-stone-100 absolute w-full">
+                    <div className="px-4 pt-2 pb-6 space-y-2 shadow-xl">
+                      {['home', 'about', 'ifs', 'contact'].map((item) => (
+                        <button
+                          key={item}
+                          onClick={() => scrollTo(item === 'home' ? 'hero' : item)}
+                          className="block w-full text-left px-3 py-3 text-slate-600 hover:bg-teal-50 hover:text-teal-800 rounded-md text-lg"
+                        >
+                          {t.nav[item]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </nav>
+
+              {/* Hero Section */}
+              <div id="hero" className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-gradient-to-b from-teal-50/50 to-stone-50">
+                <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-12">
+                  <div className="lg:w-1/2 space-y-8 z-10">
+                    <FadeIn>
+                      <span className="inline-block py-1 px-3 rounded-full bg-teal-100 text-teal-800 text-sm font-semibold mb-4 tracking-wider">
+                        ONLINE THERAPY
+                      </span>
+                      <h1 className="text-4xl md:text-6xl font-serif text-slate-900 leading-tight">
+                        {t.hero.subtitle} <br/>
+                        <span className="text-teal-700 italic">Inner Harmony</span>
+                      </h1>
+                    </FadeIn>
+                    <FadeIn delay={200}>
+                      <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-lg">
+                        {t.hero.description}
+                      </p>
+                    </FadeIn>
+                    <FadeIn delay={400}>
+                      <div className="flex flex-wrap gap-4">
+                        <Button onClick={() => scrollTo('contact')}>
+                          {t.hero.cta}
+                          <ArrowRight size={18} />
+                        </Button>
+                        <Button variant="outline" onClick={() => scrollTo('about')}>
+                          {t.nav.about}
+                        </Button>
+                      </div>
+                    </FadeIn>
+                  </div>
+                  
+                  <div className="lg:w-1/2 relative">
+                    <FadeIn delay={300}>
+                      <div className="relative z-10 rounded-2xl overflow-hidden shadow-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                        <img 
+                          src="https://i0.wp.com/agnieszkaniemczyk.wpcomstaging.com/wp-content/uploads/2025/09/aga2.jpeg?resize=1264%2C1600&ssl=1" 
+                          alt="Agnieszka Niemczyk" 
+                          className="w-full h-[500px] object-cover object-top"
+                        />
+                      </div>
+                      {/* Decorative elements */}
+                      <div className="absolute -top-4 -right-4 w-full h-full border-2 border-teal-200/60 rounded-2xl -z-10"></div>
+                      <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-teal-100/50 rounded-full blur-3xl -z-20"></div>
+                    </FadeIn>
+                  </div>
+                </div>
+              </div>
+
+              {/* About Section */}
+              <Section id="about" className="bg-white">
+                <div className="flex flex-col md:flex-row gap-16 items-start">
+                  <div className="md:w-2/5 sticky top-24">
+                    <FadeIn>
+                      <div className="relative rounded-xl overflow-hidden shadow-lg mb-8">
+                        <img 
+                          src="https://i0.wp.com/agnieszkaniemczyk.wpcomstaging.com/wp-content/uploads/2025/08/aga-rzeka.jpg?resize=1600%2C1200&ssl=1" 
+                          alt="Agnieszka nature" 
+                          className="w-full h-auto"
+                        />
+                      </div>
+                      <div className="bg-stone-50 p-6 rounded-xl border border-stone-100">
+                        <h4 className="font-serif text-xl text-teal-800 mb-4 flex items-center gap-2">
+                          <User size={20} />
+                          {t.about.labels.education}
+                        </h4>
+                        <ul className="space-y-3 text-sm text-slate-600">
+                          <li className="flex gap-2"><div className="min-w-[6px] h-[6px] mt-2 rounded-full bg-teal-400"/>SWPS University (Warsaw)</li>
+                          <li className="flex gap-2"><div className="min-w-[6px] h-[6px] mt-2 rounded-full bg-teal-400"/>Autonomous University (Barcelona)</li>
+                          <li className="flex gap-2"><div className="min-w-[6px] h-[6px] mt-2 rounded-full bg-teal-400"/>Instituto IFS (Level 1)</li>
+                          <li className="flex gap-2"><div className="min-w-[6px] h-[6px] mt-2 rounded-full bg-teal-400"/>Carl Rogers Institute (Current)</li>
+                        </ul>
+                      </div>
+                    </FadeIn>
+                  </div>
+                  
+                  <div className="md:w-3/5 space-y-8">
+                    <FadeIn delay={200}>
+                      <h2 className="text-3xl md:text-4xl font-serif text-slate-800 mb-6">{t.about.title}</h2>
+                      <div className="space-y-6 text-lg text-slate-600 leading-relaxed">
+                        <p>{t.about.bio1}</p>
+                        <p>{t.about.bio2}</p>
+                        
+                        <div className="p-6 bg-teal-50 rounded-r-2xl border-l-4 border-teal-600 my-8">
+                          <p className="italic font-medium text-teal-900">"{t.about.approach}"</p>
+                        </div>
+                        
+                        <p>{t.about.interests}</p>
+                        
+                        <div className="flex items-center gap-3 text-sm text-slate-500 mt-4 pt-4 border-t border-stone-100">
+                          <Heart className="text-pink-500" size={16} fill="currentColor" />
+                          <span>LGBTQIA+ Friendly</span>
+                          <span className="mx-2">•</span>
+                          <Globe className="text-blue-500" size={16} />
+                          <span>PL / EN / ES</span>
+                        </div>
+                      </div>
+                    </FadeIn>
+                  </div>
+                </div>
+              </Section>
+
+              {/* IFS Section */}
+              <Section id="ifs" className="bg-stone-100">
+                <div className="text-center max-w-3xl mx-auto mb-16">
+                  <FadeIn>
+                    <h2 className="text-3xl md:text-4xl font-serif text-slate-800 mb-4">{t.ifs.title}</h2>
+                    <p className="text-teal-700 font-medium uppercase tracking-widest text-sm">{t.ifs.subtitle}</p>
+                  </FadeIn>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-12 items-center">
+                  <FadeIn delay={100}>
+                    <div className="space-y-6 text-lg text-slate-700">
+                      <p>{t.ifs.p1}</p>
+                      <p>{t.ifs.p2}</p>
+                      <p>{t.ifs.p3}</p>
+                    </div>
+                  </FadeIn>
+
+                  <FadeIn delay={300}>
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
+                      <h3 className="font-serif text-xl text-teal-800 mb-6 flex items-center gap-2">
+                        <BookOpen size={24} />
+                        {t.ifs.title}
+                      </h3>
+                      <ul className="space-y-4">
+                        {t.ifs.bullets.map((bullet, i) => (
+                          <li key={i} className="flex items-center gap-3 text-slate-600">
+                            <div className="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 flex-shrink-0">
+                              <ChevronRight size={18} />
+                            </div>
+                            {bullet}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-8 pt-6 border-t border-stone-100">
+                        <img 
+                          src="https://i0.wp.com/agnieszkaniemczyk.wpcomstaging.com/wp-content/uploads/2025/08/nypl.digitalcollections.828bae00-c54f-012f-25ec-58d385a7bc34.001.w1.jpg?resize=760%2C594&ssl=1" 
+                          alt="IFS Concept Art" 
+                          className="w-full h-48 object-cover rounded-lg opacity-90 grayscale hover:grayscale-0 transition-all duration-700"
+                        />
+                      </div>
+                    </div>
+                  </FadeIn>
+                </div>
+              </Section>
+
+              {/* Contact Section */}
+              <Section id="contact" className="bg-teal-900 text-white">
+                <div className="grid md:grid-cols-2 gap-16">
+                  <FadeIn>
+                    <div className="space-y-8">
+                      <h2 className="text-3xl md:text-4xl font-serif text-teal-50">{t.contact.title}</h2>
+                      <p className="text-teal-100/90 text-lg leading-relaxed">
+                        {t.contact.intro}
+                      </p>
+                      
+                      <div className="space-y-4 pt-4">
+                        <div className="flex items-center gap-4 p-4 bg-teal-800/50 rounded-lg border border-teal-700">
+                          <Mail className="text-teal-300" />
+                          <span className="text-teal-50">agnieszka.niemczyk@example.com</span>
+                        </div>
+                        <div className="flex items-center gap-4 p-4 bg-teal-800/50 rounded-lg border border-teal-700">
+                          <Calendar className="text-teal-300" />
+                          <span className="text-teal-50">Online (Google Meet / Zoom)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </FadeIn>
+
+                  <FadeIn delay={200}>
+                    <form className="bg-white rounded-2xl p-8 text-slate-800 shadow-2xl" onSubmit={(e) => e.preventDefault()}>
+                      <div className="space-y-6">
+                        <div>
+                          <label className="block text-sm font-medium text-slate-600 mb-1">{t.contact.form.name}</label>
+                          <input type="text" className="w-full px-4 py-3 rounded-lg bg-stone-50 border border-stone-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition-all" />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-slate-600 mb-1">{t.contact.form.email}</label>
+                          <input type="email" className="w-full px-4 py-3 rounded-lg bg-stone-50 border border-stone-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition-all" />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-slate-600 mb-1">{t.contact.form.message}</label>
+                          <textarea rows="4" className="w-full px-4 py-3 rounded-lg bg-stone-50 border border-stone-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none transition-all"></textarea>
+                        </div>
+                        <button className="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                          {t.contact.form.submit}
+                        </button>
+                      </div>
+                    </form>
+                  </FadeIn>
+                </div>
+              </Section>
+
+              {/* Footer */}
+              <footer className="bg-teal-950 py-8 text-center text-teal-400/60 text-sm">
+                <p>© {new Date().getFullYear()} Agnieszka Niemczyk. {t.footer.rights}</p>
+                <p className="mt-2">{t.footer.location}</p>
+              </footer>
+
+            </div>
+          );
+        }
+
+        // Initialize React
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
